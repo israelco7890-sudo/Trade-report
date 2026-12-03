@@ -165,32 +165,41 @@
   .week-trades-txt{font-size:11px;color:var(--text3);margin-top:2px;}
   .week-pnl{font-size:20px;font-weight:700;font-family:var(--mono);}
   .week-pnl.green{color:var(--green);}.week-pnl.red{color:var(--red);}.week-pnl.zero{color:var(--text3);}
-  .ai-section{background:linear-gradient(135deg,rgba(155,93,229,0.07),rgba(0,149,255,0.04));border:1px solid rgba(155,93,229,0.25);border-radius:12px;overflow:hidden;margin-bottom:14px;}
-  .ai-section-header{display:flex;align-items:center;justify-content:space-between;padding:13px 18px;border-bottom:1px solid rgba(155,93,229,0.15);}
-  .ai-section-title{font-size:12px;font-family:var(--mono);color:var(--purple);letter-spacing:1px;}
-  .ai-run-btn{padding:8px 18px;background:linear-gradient(135deg,var(--purple),var(--accent2));color:#fff;border:none;border-radius:8px;font-family:var(--mono);font-size:12px;font-weight:700;cursor:pointer;transition:all 0.2s;}
-  .ai-run-btn:hover{opacity:0.85;transform:translateY(-1px);}
-  .ai-run-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
-  .ai-body{padding:16px 18px;}
-  .ai-placeholder{text-align:center;padding:28px 0;color:var(--text3);font-size:12px;line-height:1.8;}
-  .ai-placeholder-icon{font-size:36px;margin-bottom:10px;}
-  .ai-key-row{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-bottom:10px;}
-  .ai-key-row>div{flex:1;min-width:180px;}
-  .ai-key-note{font-size:10px;color:var(--text3);font-family:var(--mono);}
-  .ai-key-note a{color:var(--purple);}
-  .ai-key-msg{display:none;margin-top:8px;padding:7px 10px;border-radius:6px;font-size:11px;font-family:var(--mono);}
-  .ai-insight{padding:11px 14px;margin-bottom:8px;border-radius:9px;font-size:12px;line-height:1.8;border-right:3px solid;}
-  .ai-insight.pattern{background:rgba(155,93,229,0.07);border-color:var(--purple);color:var(--text2);}
-  .ai-insight.warning{background:rgba(255,77,106,0.07);border-color:var(--red);color:var(--text2);}
-  .ai-insight.positive{background:rgba(0,212,170,0.07);border-color:var(--green);color:var(--text2);}
-  .ai-insight.tip{background:rgba(0,149,255,0.07);border-color:var(--accent2);color:var(--text2);}
-  .ai-insight-title{font-weight:700;color:var(--text);margin-bottom:6px;font-size:13px;}
-  .ai-meta{background:rgba(155,93,229,0.06);border:1px solid rgba(155,93,229,0.12);border-radius:7px;padding:7px 11px;font-family:var(--mono);font-size:10px;color:var(--text3);margin-bottom:12px;}
-  .spinner{display:inline-block;width:13px;height:13px;border:2px solid rgba(0,212,170,0.3);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite;vertical-align:middle;margin-left:5px;}
   .spinner.purple{border-color:rgba(155,93,229,0.3);border-top-color:var(--purple);}
   @keyframes spin{to{transform:rotate(360deg);}}
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
   @media(max-width:768px){.app{padding:8px;}.stats-grid{grid-template-columns:1fr 1fr;}.charts-row{grid-template-columns:1fr;}header{flex-direction:column;}.sync-banner{flex-direction:column;}}
+  .dc-tabs{display:flex;gap:6px;margin-bottom:14px;border-bottom:1px solid var(--border);padding-bottom:10px;flex-wrap:wrap}
+  .dc-tabs button{flex:1;min-width:70px;background:var(--surface2);border:1px solid var(--border);color:var(--text2);border-radius:10px;padding:9px 6px;font:inherit;font-size:13px;cursor:pointer}
+  .dc-tabs button.act{color:var(--accent2);border-color:var(--accent2);font-weight:700}
+  #dcApp .dcard{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}
+  #dcApp .dh{font-size:13px;color:var(--text2);margin:16px 0 8px;font-weight:600}
+  #dcApp .dmut{color:var(--text2);font-size:13px}
+  #dcApp .dbig{font-size:28px;font-weight:800}
+  #dcApp .dg{color:var(--green)}#dcApp .dr{color:var(--red)}
+  #dcApp .drow{display:flex;gap:10px;align-items:center}#dcApp .drow>*{flex:1}
+  #dcApp .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  #dcApp button{font:inherit;color:var(--text);border:1px solid var(--border);background:var(--surface);border-radius:10px;padding:11px;cursor:pointer}
+  #dcApp button.yes.sel{background:var(--green);border-color:var(--green);color:#06210f;font-weight:700}
+  #dcApp button.no.sel{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+  #dcApp button.primary{background:var(--accent2);border-color:var(--accent2);color:#fff;font-weight:700;width:100%}
+  #dcApp button.ghost{background:none;border:0;padding:6px 8px;font-size:13px;color:var(--text2)}
+  #dcApp input,#dcApp textarea{font:inherit;width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:10px}
+  #dcApp textarea{resize:vertical;min-height:60px}
+  #dcApp .drule{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;background:var(--surface);cursor:pointer}
+  #dcApp .drule.broken{border-color:var(--red);background:rgba(255,77,106,.12)}
+  #dcApp .ddot{width:18px;height:18px;border-radius:50%;border:2px solid var(--text2);flex:none}
+  #dcApp .drule.broken .ddot{background:var(--red);border-color:var(--red)}
+  #dcApp .dstreak{text-align:center;padding:6px 0}
+  #dcApp .dstreak .n{font-size:60px;font-weight:800;line-height:1}
+  #dcApp .dbadges{display:flex;justify-content:space-around;margin:12px 0 6px}
+  #dcApp .dbadge{width:42px;height:42px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--text2)}
+  #dcApp .dbadge.on{border-color:var(--yellow);color:var(--yellow)}
+  #dcApp .dhist{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--border)}
+  #dcApp .dhist:last-child{border:0}
+  #dcApp .dpill{font-size:12px;padding:3px 8px;border-radius:999px}
+  #dcApp .dpill.y{background:rgba(0,212,170,.15);color:var(--green)}#dcApp .dpill.n{background:rgba(255,77,106,.15);color:var(--red)}
+  #dcApp svg{width:100%;height:auto;display:block}
 </style>
 </head>
 <body>
@@ -243,7 +252,6 @@
     <button class="nav-btn" onclick="showPanel('journal',this)">📅 יומן</button>
     <button class="nav-btn" onclick="showPanel('trades',this)">📋 עסקאות</button>
     <button class="nav-btn" onclick="showPanel('analytics',this)">🔬 ניתוח</button>
-    <button class="nav-btn" onclick="showPanel('ai',this)">🤖 AI</button>
     <button class="nav-btn" onclick="showPanel('settings',this)">⚙️ הגדרות</button>
   </nav>
   <div class="date-filter-bar" id="dateFilterBar">
@@ -290,6 +298,14 @@
       <div class="card-header"><div class="card-title">סיכום שבועי</div></div>
       <div class="card-body" style="padding:12px 16px"><div class="weekly-list" id="weeklyList"></div></div>
     </div>
+
+    <div class="card" id="dcCard">
+      <div class="card-header"><div class="card-title">🔥 משמעת מסחר</div></div>
+      <div class="card-body">
+        <div class="dc-tabs" id="dcTabs"></div>
+        <div id="dcApp"></div>
+      </div>
+    </div>
   </div>
 
   <div class="panel" id="panel-trades">
@@ -319,36 +335,6 @@
       <div class="card"><div class="card-header"><div class="card-title">P&L חודשי</div></div><div class="card-body"><canvas id="monthlyChart"></canvas></div></div>
     </div>
     <div class="stats-grid" id="analyticsStats"></div>
-  </div>
-
-  <div class="panel" id="panel-ai">
-    <div class="ai-section">
-      <div class="ai-section-header">
-        <div class="ai-section-title">🔑 Gemini API Key</div>
-        <button class="ai-run-btn" onclick="runAI()" id="aiRunBtn">✨ נתח עכשיו</button>
-      </div>
-      <div class="ai-body">
-        <div class="ai-key-row">
-          <div><label style="display:block;margin-bottom:5px">API Key</label><input type="password" id="geminiKey" placeholder="AIzaSy..." style="direction:ltr"></div>
-          <button class="btn btn-outline btn-sm" onclick="saveGeminiKey()" style="border-color:var(--purple);color:var(--purple);height:36px">💾 שמור</button>
-        </div>
-        <div class="ai-key-note">קבל Key חינמי: <a href="https://aistudio.google.com/app/apikey" target="_blank">aistudio.google.com</a> · נשמר מוצפן בחשבונך</div>
-        <div class="ai-key-msg" id="aiKeyMsg"></div>
-      </div>
-    </div>
-    <div class="ai-section">
-      <div class="ai-section-header">
-        <div class="ai-section-title">📊 תבניות וניתוח מסחר</div>
-        <span id="aiStatusBadge" style="font-size:10px;color:var(--text3);font-family:var(--mono)">ממתין</span>
-      </div>
-      <div class="ai-body" id="aiInsightsBody">
-        <div class="ai-placeholder">
-          <div class="ai-placeholder-icon">🤖</div>
-          <div>לחץ <strong>"✨ נתח עכשיו"</strong> לקבלת תובנות על הנתונים שלך</div>
-          <div style="margin-top:8px;font-size:11px;color:var(--text3)">Gemini מנתח דפוסים חוזרים, ימים, סמלים, רצפי הפסד ועוד</div>
-        </div>
-      </div>
-    </div>
   </div>
 
   <div class="panel" id="panel-settings">
@@ -579,45 +565,7 @@ window.clearFilters=()=>{['filterSymbol','filterDir','filterStatus','filterFrom'
 
 function renderAnalytics(){const filtered=getFilteredTrades(),closed=[...filtered].filter(t=>t.status==='סגורה'&&calcPnL(t)!==null).sort((a,b)=>a.date>b.date?1:-1);const bySym={};closed.forEach(t=>{bySym[t.symbol]=(bySym[t.symbol]||0)+calcPnL(t);});const syms=Object.keys(bySym).sort((a,b)=>bySym[b]-bySym[a]);dc('symbol');const sc=document.getElementById('symbolChart');if(sc&&syms.length)charts.symbol=new Chart(sc,{type:'bar',data:{labels:syms,datasets:[{label:'P&L',data:syms.map(s=>bySym[s]),backgroundColor:syms.map(s=>bySym[s]>=0?'rgba(0,212,170,0.7)':'rgba(255,77,106,0.7)'),borderRadius:4}]},options:CD});dc('dow');const dowN=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'],byDow=[0,0,0,0,0,0,0];closed.forEach(t=>{if(t.date)byDow[new Date(t.date).getDay()]+=calcPnL(t);});const dwc=document.getElementById('dowChart');if(dwc)charts.dow=new Chart(dwc,{type:'bar',data:{labels:dowN,datasets:[{label:'P&L',data:byDow,backgroundColor:byDow.map(v=>v>=0?'rgba(0,149,255,0.7)':'rgba(255,77,106,0.7)'),borderRadius:4}]},options:CD});dc('rr');const rrs=closed.map(t=>parseFloat(calcR(t))).filter(r=>!isNaN(r)&&isFinite(r)),bkts={};rrs.forEach(r=>{const b=Math.round(r*2)/2;bkts[b]=(bkts[b]||0)+1;});const bk=Object.keys(bkts).sort((a,b)=>a-b);const rrc=document.getElementById('rrChart');if(rrc&&bk.length)charts.rr=new Chart(rrc,{type:'bar',data:{labels:bk.map(k=>k+'R'),datasets:[{label:'תדירות',data:bk.map(k=>bkts[k]),backgroundColor:'rgba(0,149,255,0.6)',borderRadius:4}]},options:CD});dc('monthly');const byM={};closed.forEach(t=>{if(t.date){const m=t.date.slice(0,7);byM[m]=(byM[m]||0)+calcPnL(t);}});const ms=Object.keys(byM).sort();const mc=document.getElementById('monthlyChart');if(mc&&ms.length)charts.monthly=new Chart(mc,{type:'bar',data:{labels:ms,datasets:[{label:'P&L',data:ms.map(m=>byM[m]),backgroundColor:ms.map(m=>byM[m]>=0?'rgba(255,209,102,0.7)':'rgba(255,77,106,0.7)'),borderRadius:4}]},options:CD});const s=getStats(filtered);document.getElementById('analyticsStats').innerHTML=`<div class="stat-card red"><div class="stat-label">Max Drawdown</div><div class="stat-value red">${s.maxDD>0?'-$'+s.maxDD.toFixed(0):'-'}</div></div><div class="stat-card"><div class="stat-label">ממוצע R:R</div><div class="stat-value">${s.avgR}R</div></div><div class="stat-card blue"><div class="stat-label">Profit Factor</div><div class="stat-value">${s.pf}</div></div><div class="stat-card yellow"><div class="stat-label">עסקאות סגורות</div><div class="stat-value yellow">${s.closed.length}</div></div><div class="stat-card"><div class="stat-label">יחס R:R ממוצע</div><div class="stat-value">${s.rr}</div></div><div class="stat-card"><div class="stat-label">ממוצע רווח</div><div class="stat-value green">${fmt(s.avgWin)}</div></div><div class="stat-card red"><div class="stat-label">ממוצע הפסד</div><div class="stat-value red">${fmt(s.avgLoss)}</div></div><div class="stat-card"><div class="stat-label">Win Rate</div><div class="stat-value ${parseFloat(s.winRate)>=50?'green':'red'}">${s.winRate}%</div></div>`;}
 
-window.saveGeminiKey=async()=>{const key=document.getElementById('geminiKey').value.trim();if(!key){showKM('נא להזין API Key','err');return;}userSettings.geminiKey=key;await saveSettings();showKM('✅ Key נשמר','ok');};
-function showKM(msg,type){const el=document.getElementById('aiKeyMsg');el.style.display='block';el.style.background=type==='ok'?'rgba(0,212,170,0.1)':'rgba(255,77,106,0.1)';el.style.border=`1px solid ${type==='ok'?'rgba(0,212,170,0.3)':'rgba(255,77,106,0.3)'}`;el.style.color=type==='ok'?'var(--green)':'var(--red)';el.textContent=msg;setTimeout(()=>el.style.display='none',3000);}
-
-window.runAI=async()=>{
-  const key=userSettings.geminiKey||document.getElementById('geminiKey').value.trim();
-  if(!key){showKM('נא לשמור Gemini API Key','err');return;}
-  const btn=document.getElementById('aiRunBtn');btn.disabled=true;btn.innerHTML='<span class="spinner purple"></span> מנתח...';
-  document.getElementById('aiStatusBadge').textContent='מנתח...';
-  document.getElementById('aiInsightsBody').innerHTML=`<div class="ai-placeholder"><div style="font-size:36px;margin-bottom:12px"><span class="spinner purple" style="width:30px;height:30px;border-width:3px"></span></div><div>Gemini מנתח את הנתונים שלך...</div></div>`;
-  try{
-    const all=trades[currentAccount],closed=all.filter(t=>t.status==='סגורה'&&calcPnL(t)!==null);
-    if(closed.length<2){document.getElementById('aiInsightsBody').innerHTML=`<div class="ai-placeholder"><div class="ai-placeholder-icon">📊</div><div>צריך לפחות 2 עסקאות סגורות</div></div>`;btn.disabled=false;btn.innerHTML='✨ נתח עכשיו';return;}
-    const s=getStats(all);
-    const dowN=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
-    const byDow=Array(7).fill(null).map(()=>({pnl:0,count:0,wins:0}));
-    closed.forEach(t=>{const d=new Date(t.date).getDay(),p=calcPnL(t);byDow[d].pnl+=p;byDow[d].count++;if(p>0)byDow[d].wins++;});
-    const bySym={};closed.forEach(t=>{if(!bySym[t.symbol])bySym[t.symbol]={pnl:0,count:0,wins:0};const p=calcPnL(t);bySym[t.symbol].pnl+=p;bySym[t.symbol].count++;if(p>0)bySym[t.symbol].wins++;});
-    const recent=[...closed].sort((a,b)=>b.date>a.date?1:-1).slice(0,10);
-    let streak=0,streakType='';for(const t of recent){const cur=calcPnL(t)>0?'win':'loss';if(!streakType)streakType=cur;if(cur===streakType)streak++;else break;}
-    const byMonth={};closed.forEach(t=>{const m=t.date.slice(0,7);byMonth[m]=(byMonth[m]||0)+calcPnL(t);});
-    const prompt=`אתה מנתח מסחר מקצועי. נתח את הנתונים של הטריידר ותן תובנות חכמות וספציפיות בעברית.\n\n## נתונים (חשבון ${currentAccount.toUpperCase()}):\nP&L: $${s.totalPnL.toFixed(0)} | Win Rate: ${s.winRate}% (${s.wins.length}W/${s.losses.length}L) | Profit Factor: ${s.pf}\nממוצע רווח: $${s.avgWin.toFixed(0)} | ממוצע הפסד: $${s.avgLoss.toFixed(0)} | R:R: ${s.rr} | Max DD: $${s.maxDD.toFixed(0)}\nסה"כ עסקאות: ${closed.length}\n\n## לפי יום שבוע:\n${byDow.map((d,i)=>d.count>0?`${dowN[i]}: $${d.pnl.toFixed(0)} | ${d.count} עסקאות | WR:${Math.round(d.wins/d.count*100)}%`:'').filter(Boolean).join('\n')}\n\n## לפי סמל:\n${Object.entries(bySym).sort((a,b)=>b[1].pnl-a[1].pnl).map(([sym,d])=>`${sym}: $${d.pnl.toFixed(0)} | ${d.count} עסקאות | WR:${Math.round(d.wins/d.count*100)}%`).join('\n')}\n\n## חודשי:\n${Object.entries(byMonth).sort().slice(-6).map(([m,p])=>`${m}: $${p.toFixed(0)}`).join(' | ')}\n\n## רצף נוכחי: ${streak} ${streakType==='win'?'רווח':'הפסד'} ברצף\n\n---\nתן ניתוח עם הסעיפים הבאים. השתמש בכותרות עם ##:\n\n## 📅 תבניות זמן\n## 📈 ניתוח סמלים\n## ⚠️ אזהרות\n## 💪 חוזקות\n## 🎯 המלצות\n\nכתוב בעברית ברורה. היה ספציפי עם מספרים.`;
-    const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-preview-05-20:generateContent?key=${key}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.7,maxOutputTokens:2000}})});
-    if(!res.ok){const err=await res.json();throw new Error(err.error?.message||'שגיאת API');}
-    const data=await res.json();
-    const text=data.candidates?.[0]?.content?.parts?.[0]?.text||'לא התקבלה תשובה';
-    const sections=text.split(/^##\s+/m).filter(s=>s.trim());
-    const typeMap={'📅':'pattern','⚠️':'warning','💪':'positive','🎯':'tip','📈':'pattern'};
-    let html=`<div class="ai-meta">📊 ${closed.length} עסקאות · ${currentAccount.toUpperCase()} · ${new Date().toLocaleString('he-IL')}</div>`;
-    sections.forEach(sec=>{const lines=sec.trim().split('\n'),title=lines[0].trim(),body=lines.slice(1).join('\n').trim();if(!body||!title)return;let type='pattern';for(const[e,t]of Object.entries(typeMap)){if(title.includes(e)){type=t;break;}}const fmt2=body.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/^[-•]\s+(.+)$/gm,'<div style="margin:3px 0;padding-right:8px">▸ $1</div>').replace(/\n/g,'<br>');html+=`<div class="ai-insight ${type}"><div class="ai-insight-title">${title}</div>${fmt2}</div>`;});
-    document.getElementById('aiInsightsBody').innerHTML=html;
-    document.getElementById('aiStatusBadge').innerHTML='<span style="color:var(--green)">✅ עודכן</span>';
-  }catch(e){
-    document.getElementById('aiInsightsBody').innerHTML=`<div class="ai-placeholder"><div style="color:var(--red);font-size:28px;margin-bottom:8px">❌</div><div style="color:var(--red)">${e.message}</div></div>`;
-    document.getElementById('aiStatusBadge').textContent='שגיאה';
-  }
-  btn.disabled=false;btn.innerHTML='✨ נתח עכשיו';
-};
-
-window.showPanel=(name,btn)=>{document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));document.getElementById('panel-'+name).classList.add('active');btn.classList.add('active');document.getElementById('dateFilterBar').style.display=['dashboard','analytics'].includes(name)?'flex':'none';if(name==='analytics')renderAnalytics();if(name==='trades')window.renderTradesTable();if(name==='journal')renderCalendar();if(name==='ai'){document.getElementById('geminiKey').value=userSettings.geminiKey||'';}if(name==='settings'){document.getElementById('settingCapital').value=userSettings.capital||10000;document.getElementById('settingCurrency').value=userSettings.currency||'USD';document.getElementById('ibTokenLive').value=ibProfiles.live.token||'';document.getElementById('ibQueryIdLive').value=ibProfiles.live.queryId||'';document.getElementById('ibTokenDemo').value=ibProfiles.demo.token||'';document.getElementById('ibQueryIdDemo').value=ibProfiles.demo.queryId||'';updateSyncStatus();}};
+window.showPanel=(name,btn)=>{document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));document.getElementById('panel-'+name).classList.add('active');btn.classList.add('active');document.getElementById('dateFilterBar').style.display=['dashboard','analytics'].includes(name)?'flex':'none';document.getElementById('statsGrid').style.display=(name==='journal')?'none':'grid';if(name==='analytics')renderAnalytics();if(name==='trades')window.renderTradesTable();if(name==='journal')renderCalendar();if(name==='settings'){document.getElementById('settingCapital').value=userSettings.capital||10000;document.getElementById('settingCurrency').value=userSettings.currency||'USD';document.getElementById('ibTokenLive').value=ibProfiles.live.token||'';document.getElementById('ibQueryIdLive').value=ibProfiles.live.queryId||'';document.getElementById('ibTokenDemo').value=ibProfiles.demo.token||'';document.getElementById('ibQueryIdDemo').value=ibProfiles.demo.queryId||'';updateSyncStatus();}};
 window.saveGeneralSettings=async()=>{userSettings.capital=parseFloat(document.getElementById('settingCapital').value)||10000;userSettings.currency=document.getElementById('settingCurrency').value;await saveSettings();};
 
 window.openAddModal=()=>{editingId=null;document.getElementById('modalTitle').textContent=`➕ עסקה חדשה [${currentAccount.toUpperCase()}]`;document.getElementById('f-date').value=new Date().toISOString().slice(0,10);['f-symbol','f-qty','f-entry','f-exit','f-sl','f-tp','f-fee','f-strategy','f-notes','f-rating'].forEach(id=>document.getElementById(id).value='');document.getElementById('f-direction').value='Long';document.getElementById('f-status').value='סגורה';document.getElementById('tradeModal').classList.add('open');};
@@ -637,6 +585,198 @@ function refresh(){renderStats();renderCharts();renderRecentTrades();const activ
 document.getElementById('tradeModal').addEventListener('click',e=>{if(e.target===e.currentTarget)window.closeModal();});
 document.getElementById('detailModal').addEventListener('click',e=>{if(e.target===e.currentTarget)window.closeModal();});
 };
+</script>
+<script>
+(function(){
+const MILESTONES=[3,5,10,25,50,100];
+const DEF_RULES=['לא מסחר נקמה','סיכון מקסימלי 1% לעסקה','עוצרים אחרי 2 הפסדים','בלי כניסות FOMO','לא מרחיקים סטופ'];
+let S=null,tab='today',loadedFor=null,draft=null;
+const uid=()=>Math.random().toString(36).slice(2,9);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money=n=>(n>=0?'+':'-')+'$'+Math.abs(Math.round(n*100)/100).toLocaleString('en-US');
+const sorted=()=>[...S.entries].sort((a,b)=>a.date<b.date?-1:1);
+const fresh=()=>({rules:DEF_RULES.map(t=>({id:uid(),text:t})),entries:[]});
+const newDraft=d=>({date:d||today(),followed:null,broken:[],pnl:'',note:''});
+const lsKey=()=>'dc.v1.'+(currentUser?currentUser.uid:'anon');
+function docRef(){return db.collection('users').doc(currentUser.uid).collection('data').doc('discipline');}
+function cache(){try{localStorage.setItem(lsKey(),JSON.stringify(S))}catch(e){}}
+async function save(){
+  cache();
+  try{await docRef().set({rules:S.rules,entries:S.entries});}
+  catch(e){console.warn('discipline save',e);}
+}
+async function load(){
+  if(!currentUser)return;
+  if(loadedFor===currentUser.uid&&S)return;
+  let local=null;
+  try{local=JSON.parse(localStorage.getItem(lsKey()))}catch(e){}
+  let remote=null;
+  try{const d=await docRef().get();if(d.exists)remote=d.data();}catch(e){console.warn('discipline load',e);}
+  const pick=remote&&remote.rules?remote:(local&&local.rules?local:fresh());
+  S={rules:pick.rules||[],entries:pick.entries||[]};
+  loadedFor=currentUser.uid;draft=newDraft();
+  if(!remote&&local)save();
+}
+function streaks(){let best=0,run=0;for(const e of sorted()){if(e.followed){run++;best=Math.max(best,run)}else run=0}return{cur:run,best}}
+
+function render(){
+  const t=document.getElementById('dcTabs'),el=document.getElementById('dcApp');
+  if(!t||!el)return;
+  if(!S){el.innerHTML='<div class="dmut">טוען...</div>';return}
+  const tabs=[['today','היום'],['stats','סטטיסטיקה'],['rules','כללים'],['hist','היסטוריה']];
+  t.innerHTML=tabs.map(([k,l])=>`<button class="${tab===k?'act':''}" onclick="dcGo('${k}')">${l}</button>`).join('');
+  el.innerHTML={today:vToday,stats:vStats,rules:vRules,hist:vHist}[tab]();
+}
+window.dcGo=k=>{tab=k;render()};
+
+function vToday(){
+  const {cur,best}=streaks();
+  const next=MILESTONES.find(m=>m>best)||null;
+  const existing=S.entries.find(e=>e.date===draft.date);
+  return `
+  <div class="dcard dstreak"><div class="n">🔥 ${cur}</div><div class="dmut">ימי רצף שבהם עמדת בכללים</div></div>
+  <div class="dcard">
+    <div class="dmut">תגים</div>
+    <div class="dbadges">${MILESTONES.map(m=>`<div class="dbadge ${best>=m?'on':''}">${m}</div>`).join('')}</div>
+    <div class="dmut" style="text-align:center">${next?`התג הבא: ${next} ימים ברצף · עוד ${Math.max(next-cur,0)} ימים`:'כל התגים הושגו 🏆'}</div>
+  </div>
+  <div class="dh">צ'ק-אין אחרי המסחר</div>
+  <div class="dcard">
+    <input type="date" value="${draft.date}" onchange="dcDate(this.value)" style="margin-bottom:10px">
+    ${existing?`<div class="dmut" style="margin-bottom:8px">כבר קיים צ'ק-אין לתאריך הזה – שמירה תעדכן אותו.</div>`:''}
+    <div style="font-weight:600;margin-bottom:4px">האם עמדת בכל הכללים היום?</div>
+    <div class="dmut" style="margin-bottom:10px">כן מוסיף יום לרצף. לא מאפס אותו.</div>
+    <div class="drow">
+      <button class="yes ${draft.followed===true?'sel':''}" onclick="dcFollow(true)">✓ כן</button>
+      <button class="no ${draft.followed===false?'sel':''}" onclick="dcFollow(false)">✕ לא</button>
+    </div>
+    ${draft.followed===false?`<div class="dmut" style="margin:14px 0 8px">אילו כללים הפרת?</div>`+S.rules.map(r=>`<div class="drule ${draft.broken.includes(r.id)?'broken':''}" onclick="dcBroken('${r.id}')"><span class="ddot"></span>${esc(r.text)}</div>`).join(''):''}
+    <div style="margin-top:12px"><input type="number" step="any" inputmode="decimal" placeholder="רווח/הפסד היום ב-$ (לא חובה)" value="${esc(draft.pnl)}" oninput="dcDraft.pnl=this.value"></div>
+    <div style="margin-top:10px"><textarea placeholder="הערה ליומן (לא חובה)" oninput="dcDraft.note=this.value">${esc(draft.note)}</textarea></div>
+    <div style="margin-top:12px"><button class="primary" onclick="dcSaveCheckin()">שמור צ'ק-אין</button></div>
+  </div>`;
+}
+Object.defineProperty(window,'dcDraft',{get:()=>draft});
+function prefill(){
+  const e=S.entries.find(x=>x.date===draft.date);
+  draft=e?{date:e.date,followed:e.followed,broken:[...(e.broken||[])],pnl:e.pnl==null?'':String(e.pnl),note:e.note||''}:newDraft(draft.date);
+}
+window.dcDate=v=>{draft.date=v;prefill();render()};
+window.dcFollow=v=>{draft.followed=v;if(v)draft.broken=[];render()};
+window.dcBroken=id=>{const i=draft.broken.indexOf(id);i>=0?draft.broken.splice(i,1):draft.broken.push(id);render()};
+window.dcSaveCheckin=async()=>{
+  if(draft.followed===null){alert('בחר כן או לא');return}
+  if(!draft.date){alert('בחר תאריך');return}
+  const rec={date:draft.date,followed:draft.followed,broken:draft.followed?[]:draft.broken.slice(),
+    brokenText:draft.followed?[]:draft.broken.map(id=>(S.rules.find(r=>r.id===id)||{}).text).filter(Boolean),
+    pnl:draft.pnl===''?null:parseFloat(draft.pnl),note:draft.note.trim()};
+  const i=S.entries.findIndex(e=>e.date===rec.date);
+  i>=0?S.entries[i]=rec:S.entries.push(rec);
+  draft=newDraft();tab='stats';render();
+  await save();
+};
+
+function vStats(){
+  const es=sorted();
+  if(!es.length)return `<div class="dcard dmut">עדיין אין נתונים. בצע צ'ק-אין ראשון.</div>`;
+  const withP=es.filter(e=>e.pnl!=null);
+  const fol=withP.filter(e=>e.followed),brk=withP.filter(e=>!e.followed);
+  const avg=a=>a.length?a.reduce((s,e)=>s+e.pnl,0)/a.length:null;
+  const aF=avg(fol),aB=avg(brk);
+  const total=withP.reduce((s,e)=>s+e.pnl,0);
+  const lost=brk.filter(e=>e.pnl<0).reduce((s,e)=>s+e.pnl,0);
+  const pct=Math.round(es.filter(e=>e.followed).length/es.length*100);
+  const {cur,best}=streaks();
+  const cnt={};es.forEach(e=>(e.brokenText||[]).forEach(t=>cnt[t]=(cnt[t]||0)+1));
+  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);
+  return `
+  <div class="dgrid">
+    <div class="dcard"><div class="dmut">עמידה בכללים</div><div class="dbig">${pct}%</div><div class="dmut">${es.length} ימים</div></div>
+    <div class="dcard"><div class="dmut">רצף שיא</div><div class="dbig">🔥 ${best}</div><div class="dmut">נוכחי: ${cur}</div></div>
+  </div>
+  <div class="dh">המחיר של הפרת כללים</div>
+  <div class="dcard">
+    <div class="dgrid">
+      <div><div class="dmut">ימים שעמדת בכללים</div><div class="dbig ${aF!=null&&aF>=0?'dg':'dr'}">${aF==null?'—':money(aF)}</div><div class="dmut">ממוצע ל-${fol.length} ימים</div></div>
+      <div><div class="dmut">ימים שהפרת כללים</div><div class="dbig ${aB!=null&&aB>=0?'dg':'dr'}">${aB==null?'—':money(aB)}</div><div class="dmut">ממוצע ל-${brk.length} ימים</div></div>
+    </div>
+    ${aF!=null&&aB!=null?`<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">פער המשמעת: <b class="${aF-aB>=0?'dg':'dr'}">${money(aF-aB)}</b> ליום</div>`:''}
+    ${lost<0?`<div class="dmut" style="margin-top:6px">הפסדים בימי הפרה: <b class="dr">${money(lost)}</b></div>`:''}
+  </div>
+  <div class="dh">הרווח/הפסד שלך</div>
+  <div class="dcard">
+    <div class="dbig ${total>=0?'dg':'dr'}">${withP.length?money(total):'—'}</div>
+    <div class="dmut">נרשם ב-${withP.length} מתוך ${es.length} ימים</div>
+    ${chart(withP)}
+    <div class="dmut" style="margin-top:6px">🟢 עמדת בכללים &nbsp; 🔴 הפרת כללים</div>
+  </div>
+  ${top.length?`<div class="dh">הכללים שהכי שברת</div><div class="dcard">${top.map(([t,n])=>`<div class="dhist"><span>${esc(t)}</span><b class="dr">${n}×</b></div>`).join('')}</div>`:''}`;
+}
+function chart(a){
+  if(a.length<2)return '<div class="dmut" style="margin-top:10px">צריך לפחות שני ימים עם רווח/הפסד כדי להציג גרף.</div>';
+  let c=0;const pts=a.map(e=>(c+=e.pnl,{v:c,f:e.followed}));
+  const W=320,H=130,P=8;
+  const mn=Math.min(0,...pts.map(p=>p.v)),mx=Math.max(0,...pts.map(p=>p.v)),rg=(mx-mn)||1;
+  const x=i=>P+i*(W-2*P)/(pts.length-1),y=v=>H-P-(v-mn)/rg*(H-2*P);
+  const line=pts.map((p,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(p.v).toFixed(1)).join(' ');
+  return `<svg viewBox="0 0 ${W} ${H}" style="margin-top:12px">
+    <line x1="${P}" x2="${W-P}" y1="${y(0)}" y2="${y(0)}" stroke="#4a5568" stroke-dasharray="4 4"/>
+    <path d="${line}" fill="none" stroke="#0095ff" stroke-width="2"/>
+    ${pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.v)}" r="3.5" fill="${p.f?'#00d4aa':'#ff4d6a'}"/>`).join('')}
+  </svg>`;
+}
+
+function vRules(){
+  return `
+  <div class="dcard">
+    ${S.rules.length?S.rules.map(r=>`<div class="dhist"><span>${esc(r.text)}</span><span><button class="ghost" onclick="dcEditRule('${r.id}')">עריכה</button><button class="ghost" onclick="dcDelRule('${r.id}')">מחיקה</button></span></div>`).join(''):'<div class="dmut">אין כללים עדיין.</div>'}
+  </div>
+  <div class="dcard">
+    <input id="dcNewRule" placeholder="כלל חדש, למשל: לא סוחר בשעה הראשונה" onkeydown="if(event.key==='Enter')dcAddRule()">
+    <div style="margin-top:10px"><button class="primary" onclick="dcAddRule()">הוסף כלל</button></div>
+  </div>
+  <div class="dh">גיבוי</div>
+  <div class="dcard">
+    <div class="drow"><button onclick="dcExport()">ייצוא JSON</button><button onclick="document.getElementById('dcImp').click()">ייבוא</button></div>
+    <input type="file" id="dcImp" accept="application/json" style="display:none" onchange="dcImport(this)">
+    <div class="dmut" style="margin-top:8px">הנתונים נשמרים בחשבון שלך ומסתנכרנים בין מכשירים.</div>
+  </div>`;
+}
+window.dcAddRule=async()=>{const i=document.getElementById('dcNewRule');const t=i.value.trim();if(!t)return;S.rules.push({id:uid(),text:t});render();await save()};
+window.dcEditRule=async id=>{const r=S.rules.find(x=>x.id===id);const t=prompt('עריכת כלל',r.text);if(t&&t.trim()){r.text=t.trim();render();await save()}};
+window.dcDelRule=async id=>{if(confirm('למחוק את הכלל?')){S.rules=S.rules.filter(r=>r.id!==id);render();await save()}};
+window.dcExport=()=>{const b=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='trade-discipline-backup.json';a.click()};
+window.dcImport=inp=>{
+  const f=inp.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=async()=>{try{const d=JSON.parse(r.result);if(!d.rules||!d.entries)throw 0;if(confirm('להחליף את כל הנתונים הקיימים?')){S={rules:d.rules,entries:d.entries};render();await save()}}catch(e){alert('קובץ לא תקין')}};
+  r.readAsText(f);
+};
+
+function vHist(){
+  const es=sorted().reverse();
+  return es.length?`<div class="dcard">${es.map(e=>`
+    <div class="dhist">
+      <div style="flex:1">
+        <div><b>${e.date.split('-').reverse().join('/')}</b> <span class="dpill ${e.followed?'y':'n'}">${e.followed?'עמדת בכללים':'הפרת כללים'}</span></div>
+        ${(e.brokenText||[]).length?`<div class="dmut">${e.brokenText.map(esc).join(' · ')}</div>`:''}
+        ${e.note?`<div class="dmut" style="margin-top:2px">${esc(e.note)}</div>`:''}
+      </div>
+      <div style="text-align:left">
+        ${e.pnl!=null?`<div class="${e.pnl>=0?'dg':'dr'}"><b>${money(e.pnl)}</b></div>`:''}
+        <button class="ghost" onclick="dcEditEntry('${e.date}')">עריכה</button><button class="ghost" onclick="dcDelEntry('${e.date}')">✕</button>
+      </div>
+    </div>`).join('')}</div>`:'<div class="dcard dmut">ההיסטוריה ריקה.</div>';
+}
+window.dcEditEntry=d=>{draft=newDraft(d);prefill();tab='today';render()};
+window.dcDelEntry=async d=>{if(confirm('למחוק את הרשומה?')){S.entries=S.entries.filter(e=>e.date!==d);render();await save()}};
+
+async function init(){await load();render();}
+window.dcInit=init;
+const prev=window.showPanel;
+window.showPanel=function(name,btn){prev.apply(this,arguments);if(name==='journal')init();};
+})();
 </script>
 </body>
 </html>
