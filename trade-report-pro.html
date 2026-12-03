@@ -50,9 +50,9 @@
   .mode-banner{padding:7px 14px;border-radius:8px;font-family:var(--mono);font-size:11px;margin-bottom:12px;}
   .mode-banner.live{background:rgba(0,212,170,0.07);border:1px solid rgba(0,212,170,0.2);color:var(--green);}
   .mode-banner.demo{background:rgba(255,209,102,0.07);border:1px solid rgba(255,209,102,0.2);color:var(--yellow);}
-  nav{display:flex;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:4px;margin-bottom:14px;overflow-x:auto;}
+  nav{display:flex;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:4px;margin-bottom:14px;overflow-x:hidden;}
   nav::-webkit-scrollbar{display:none;}
-  .nav-btn{flex:1;min-width:70px;padding:8px 8px;background:none;border:none;color:var(--text2);font-family:var(--sans);font-size:11px;font-weight:500;border-radius:7px;cursor:pointer;transition:all 0.2s;text-align:center;white-space:nowrap;}
+  .nav-btn{flex:1 1 0;min-width:0;padding:7px 2px;line-height:1.35;background:none;border:none;color:var(--text2);font-family:var(--sans);font-size:10.5px;font-weight:500;border-radius:7px;cursor:pointer;transition:all 0.2s;text-align:center;white-space:nowrap;}
   .nav-btn.active{background:var(--surface2);color:var(--accent);border:1px solid var(--border);}
   .nav-btn:hover:not(.active){color:var(--text);}
   .date-filter-bar{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;}
@@ -248,12 +248,12 @@
   </header>
   <div class="mode-banner live" id="modeBanner">🟢 מצב LIVE — עסקאות חשבון אמיתי</div>
   <nav>
-    <button class="nav-btn active" onclick="showPanel('dashboard',this)">📈 לוח בקרה</button>
-    <button class="nav-btn" onclick="showPanel('discipline',this)">🔥 משמעת</button>
-    <button class="nav-btn" onclick="showPanel('journal',this)">📅 יומן</button>
-    <button class="nav-btn" onclick="showPanel('trades',this)">📋 עסקאות</button>
-    <button class="nav-btn" onclick="showPanel('analytics',this)">🔬 ניתוח</button>
-    <button class="nav-btn" onclick="showPanel('settings',this)">⚙️ הגדרות</button>
+    <button class="nav-btn active" onclick="showPanel('dashboard',this)">📈<br>לוח בקרה</button>
+    <button class="nav-btn" onclick="showPanel('discipline',this)">🔥<br>משמעת</button>
+    <button class="nav-btn" onclick="showPanel('journal',this)">📅<br>יומן</button>
+    <button class="nav-btn" onclick="showPanel('trades',this)">📋<br>עסקאות</button>
+    <button class="nav-btn" onclick="showPanel('analytics',this)">🔬<br>ניתוח</button>
+    <button class="nav-btn" onclick="showPanel('settings',this)">⚙️<br>הגדרות</button>
   </nav>
   <div class="date-filter-bar" id="dateFilterBar">
     <button class="df-btn active" onclick="setDateFilter('week',this)">שבוע</button>
