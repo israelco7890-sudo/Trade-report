@@ -290,6 +290,7 @@
       <div class="card-body">
         <div class="dc-tabs" id="dcTabs"></div>
         <div id="dcApp"></div>
+        <div id="dcStatus" class="dmut" style="margin-top:8px;font-size:12px"></div>
       </div>
     </div>
   </div>
@@ -603,24 +604,40 @@ const sorted=()=>[...S.entries].sort((a,b)=>a.date<b.date?-1:1);
 const fresh=()=>({rules:DEF_RULES.map(t=>({id:uid(),text:t})),entries:[]});
 const newDraft=d=>({date:d||today(),followed:null,broken:[],pnl:'',note:''});
 const lsKey=()=>'dc.v1.'+(currentUser?currentUser.uid:'anon');
-function docRef(){return db.collection('users').doc(currentUser.uid).collection('data').doc('discipline');}
+function settingsRef(){return db.collection('users').doc(currentUser.uid).collection('data').doc('settings');}
+function oldRef(){return db.collection('users').doc(currentUser.uid).collection('data').doc('discipline');}
 function cache(){try{localStorage.setItem(lsKey(),JSON.stringify(S))}catch(e){}}
+function status(ok,msg){const el=document.getElementById('dcStatus');if(el){el.textContent=msg;el.style.color=ok?'var(--green)':'var(--red)';}}
 async function save(){
   cache();
-  try{await docRef().set({rules:S.rules,entries:S.entries});}
-  catch(e){console.warn('discipline save',e);}
+  try{
+    await settingsRef().set({discipline:{rules:S.rules,entries:S.entries,updated:Date.now()}},{merge:true});
+    status(true,'✓ נשמר בענן');
+  }catch(e){
+    console.warn('discipline save',e);
+    status(false,'⚠ השמירה בענן נכשלה: '+(e.code||e.message)+' (נשמר רק בדפדפן)');
+    alert('שמירה בענן נכשלה: '+(e.code||e.message));
+  }
+}
+function merge(a,b){
+  const rules=[...(a.rules||[])];(b.rules||[]).forEach(r=>{if(!rules.find(x=>x.id===r.id))rules.push(r)});
+  const m={};(b.entries||[]).forEach(e=>m[e.date]=e);(a.entries||[]).forEach(e=>m[e.date]=e);
+  return{rules,entries:Object.values(m)};
 }
 async function load(){
   if(!currentUser)return;
   if(loadedFor===currentUser.uid&&S)return;
-  let local=null;
+  let local=null,remote=null,old=null;
   try{local=JSON.parse(localStorage.getItem(lsKey()))}catch(e){}
-  let remote=null;
-  try{const d=await docRef().get();if(d.exists)remote=d.data();}catch(e){console.warn('discipline load',e);}
-  const pick=remote&&remote.rules?remote:(local&&local.rules?local:fresh());
-  S={rules:pick.rules||[],entries:pick.entries||[]};
+  try{const d=await settingsRef().get();if(d.exists&&d.data().discipline)remote=d.data().discipline;}catch(e){console.warn('discipline load',e);}
+  try{const d=await oldRef().get();if(d.exists)old=d.data();}catch(e){}
+  let r={rules:[],entries:[]};
+  [remote,old,local].forEach(x=>{if(x&&x.rules)r=merge(r.rules.length||r.entries.length?r:{rules:[],entries:[]},x)});
+  if(!r.rules.length)r=fresh();
+  S={rules:r.rules,entries:r.entries};
   loadedFor=currentUser.uid;draft=newDraft();
-  if(!remote&&local)save();
+  cache();
+  if(local||old)save();
 }
 function streaks(){let best=0,run=0;for(const e of sorted()){if(e.followed){run++;best=Math.max(best,run)}else run=0}return{cur:run,best}}
 
