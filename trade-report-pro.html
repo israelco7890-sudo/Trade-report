@@ -431,6 +431,7 @@ const FC={apiKey:"AIzaSyDXmEjzJRLTOoF4XxgD6nElw9x2XtRnrZk",authDomain:"trading-j
 firebase.initializeApp(FC);
 const auth=firebase.auth(),db=firebase.firestore();
 let currentUser=null,currentAccount='live',trades={live:[],demo:[]},userSettings={capital:10000,currency:'USD',geminiKey:''},ibProfiles={live:{token:'',queryId:''},demo:{token:'',queryId:''}},charts={},editingId=null,dateFilter='week',calYear=new Date().getFullYear(),calMonth=new Date().getMonth();
+window._app={get db(){return db},get user(){return currentUser}};
 
 // ── PROXY ──
 const PROXY='https://long-voice-979fib-proxy.israelco7890.workers.dev/?url=';
@@ -603,9 +604,9 @@ const money=n=>(n>=0?'+':'-')+'$'+Math.abs(Math.round(n*100)/100).toLocaleString
 const sorted=()=>[...S.entries].sort((a,b)=>a.date<b.date?-1:1);
 const fresh=()=>({rules:DEF_RULES.map(t=>({id:uid(),text:t})),entries:[]});
 const newDraft=d=>({date:d||today(),followed:null,broken:[],pnl:'',note:''});
-const lsKey=()=>'dc.v1.'+(currentUser?currentUser.uid:'anon');
-function settingsRef(){return db.collection('users').doc(currentUser.uid).collection('data').doc('settings');}
-function oldRef(){return db.collection('users').doc(currentUser.uid).collection('data').doc('discipline');}
+const lsKey=()=>'dc.v1.'+(window._app.user?window._app.user.uid:'anon');
+function settingsRef(){return window._app.db.collection('users').doc(window._app.user.uid).collection('data').doc('settings');}
+function oldRef(){return window._app.db.collection('users').doc(window._app.user.uid).collection('data').doc('discipline');}
 function cache(){try{localStorage.setItem(lsKey(),JSON.stringify(S))}catch(e){}}
 function status(ok,msg){const el=document.getElementById('dcStatus');if(el){el.textContent=msg;el.style.color=ok?'var(--green)':'var(--red)';}}
 async function save(){
@@ -625,17 +626,18 @@ function merge(a,b){
   return{rules,entries:Object.values(m)};
 }
 async function load(){
-  if(!currentUser)return;
-  if(loadedFor===currentUser.uid&&S)return;
+  if(!window._app.user)return;
+  if(loadedFor===window._app.user.uid&&S)return;
   let local=null,remote=null,old=null;
   try{local=JSON.parse(localStorage.getItem(lsKey()))}catch(e){}
+  if(!local){try{local=JSON.parse(localStorage.getItem('dc.v1.anon'))}catch(e){}}
   try{const d=await settingsRef().get();if(d.exists&&d.data().discipline)remote=d.data().discipline;}catch(e){console.warn('discipline load',e);}
   try{const d=await oldRef().get();if(d.exists)old=d.data();}catch(e){}
   let r={rules:[],entries:[]};
   [remote,old,local].forEach(x=>{if(x&&x.rules)r=merge(r.rules.length||r.entries.length?r:{rules:[],entries:[]},x)});
   if(!r.rules.length)r=fresh();
   S={rules:r.rules,entries:r.entries};
-  loadedFor=currentUser.uid;draft=newDraft();
+  loadedFor=window._app.user.uid;draft=newDraft();
   cache();
   if(local||old)save();
 }
