@@ -637,7 +637,7 @@ async function fetchCandles(t){
   }
   return null;
 }
-function drawTradeChart(t,cs){
+function drawTradeChart(t,cs,est){
   const cv=document.getElementById('tradeCanvas');if(!cv)return;
   const dpr=window.devicePixelRatio||1,W=cv.clientWidth||800,H=420;
   cv.width=W*dpr;cv.height=H*dpr;
@@ -671,8 +671,8 @@ function drawTradeChart(t,cs){
     ctx.font='bold 11px "IBM Plex Mono",monospace';ctx.fillText(label,Math.min(Math.max(x-16,padL),padL+plotW-70),up?y+42:y-34);
     ctx.font='10px "IBM Plex Mono",monospace';
   }
-  marker(mins(t.entryTime),t.entry,'#00d4aa',true,'כניסה '+t.entry);
-  if(t.exit>0)marker(mins(t.exitTime),t.exit,'#ff4d6a',false,'יציאה '+t.exit);
+  marker(mins(t.entryTime)??(est?est.eMin:null),t.entry,'#00d4aa',true,'כניסה '+t.entry);
+  if(t.exit>0)marker(mins(t.exitTime)??(est?est.xMin:null),t.exit,'#ff4d6a',false,'יציאה '+t.exit);
 }
 window.showTradeChart=async(id)=>{
   const t=trades[currentAccount].find(x=>x.id===id);if(!t)return;
@@ -685,16 +685,26 @@ window.showTradeChart=async(id)=>{
   if(!data){info.textContent='לא נמצאו נתוני גרף לסמל או לתאריך הזה במקור הנתונים החינמי (Yahoo).';const cv=document.getElementById('tradeCanvas');if(cv){const ctx=cv.getContext('2d');ctx.clearRect(0,0,cv.width,cv.height);}return;}
   let cs=data.candles;
   const ivMin={'1m':1,'5m':5,'15m':15,'60m':60,'1d':1440}[data.interval]||1;
+  let est=null,estUsed=false;
   if(ivMin<1440&&cs.length>3){
     const minsW=s=>{if(!s)return null;const p=s.split(':');return(+p[0])*60+(+p[1]);};
     const nearW=(target,def)=>{if(target==null)return def;let idx=def,best=Infinity;cs.forEach((c,i)=>{const d=Math.abs(c.min-target);if(d<best){best=d;idx=i;}});return idx;};
-    const eI=nearW(minsW(t.entryTime),0);
-    const xI=t.exit>0?nearW(minsW(t.exitTime),cs.length-1):Math.min(cs.length-1,eI+Math.ceil(40/ivMin));
+    // No stored times (trade imported before times were saved, or a manual trade):
+    // estimate from the first candle whose range touches the entry price, then the
+    // first later candle touching the exit price, instead of showing the whole day.
+    const touchW=(price,from)=>{if(!(price>0))return -1;for(let i=from;i<cs.length;i++){if(cs[i].l<=price&&price<=cs[i].h)return i;}return -1;};
+    let eI,xI;
+    if(minsW(t.entryTime)!=null){eI=nearW(minsW(t.entryTime),0);}
+    else{const ti=touchW(t.entry,0);eI=ti>=0?ti:0;if(ti>=0)estUsed=true;}
+    if(t.exit>0&&minsW(t.exitTime)!=null){xI=nearW(minsW(t.exitTime),cs.length-1);}
+    else if(t.exit>0){const ti=touchW(t.exit,eI);xI=ti>=0?ti:Math.min(cs.length-1,eI+Math.ceil(40/ivMin));if(ti>=0)estUsed=true;}
+    else{xI=Math.min(cs.length-1,eI+Math.ceil(40/ivMin));}
+    if(estUsed)est={eMin:cs[eI].min,xMin:cs[xI].min};
     const fromI=Math.max(0,eI-Math.ceil(30/ivMin)),toI=Math.min(cs.length-1,xI+Math.ceil(10/ivMin));
     if(toI-fromI>=2)cs=cs.slice(fromI,toI+1);
   }
-  info.textContent='נרות '+data.interval+' · כניסה '+(t.entry||'-')+(t.entryTime?' ב־'+t.entryTime.slice(0,5):'')+' · יציאה '+(t.exit||'-')+(t.exitTime?' ב־'+t.exitTime.slice(0,5):'')+' · P&L '+fmt(calcPnL(t))+(ivMin<1440?' · חלון: 30 דק׳ לפני כניסה עד 10 דק׳ אחרי יציאה':'');
-  requestAnimationFrame(()=>drawTradeChart(t,cs));
+  info.textContent='נרות '+data.interval+' · כניסה '+(t.entry||'-')+(t.entryTime?' ב־'+t.entryTime.slice(0,5):'')+' · יציאה '+(t.exit||'-')+(t.exitTime?' ב־'+t.exitTime.slice(0,5):'')+' · P&L '+fmt(calcPnL(t))+(ivMin<1440?(estUsed?' · חלון משוער לפי מחיר (אין שעות שמורות בעסקה): 30 דק׳ לפני כניסה עד 10 דק׳ אחרי יציאה':' · חלון: 30 דק׳ לפני כניסה עד 10 דק׳ אחרי יציאה'):'');
+  requestAnimationFrame(()=>drawTradeChart(t,cs,est));
 };
 
 window.exportCSV=()=>{const h=['date','symbol','direction','status','qty','entry','exit','sl','tp','fee','strategy','rating','pnl'];const rows=trades[currentAccount].map(t=>h.map(k=>{if(k==='pnl')return(calcPnL(t)||'').toString();return(t[k]||'').toString().replace(/,/g,';');}).join(','));const csv=[h.join(','),...rows].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'}));a.download=`trade_report_${currentAccount}_${new Date().toISOString().slice(0,10)}.csv`;a.click();};
