@@ -683,8 +683,18 @@ window.showTradeChart=async(id)=>{
   info.textContent='טוען נתוני גרף...';
   const data=await fetchCandles(t);
   if(!data){info.textContent='לא נמצאו נתוני גרף לסמל או לתאריך הזה במקור הנתונים החינמי (Yahoo).';const cv=document.getElementById('tradeCanvas');if(cv){const ctx=cv.getContext('2d');ctx.clearRect(0,0,cv.width,cv.height);}return;}
-  info.textContent='נרות '+data.interval+' · כניסה '+(t.entry||'-')+(t.entryTime?' ב־'+t.entryTime.slice(0,5):'')+' · יציאה '+(t.exit||'-')+(t.exitTime?' ב־'+t.exitTime.slice(0,5):'')+' · P&L '+fmt(calcPnL(t));
-  requestAnimationFrame(()=>drawTradeChart(t,data.candles));
+  let cs=data.candles;
+  const ivMin={'1m':1,'5m':5,'15m':15,'60m':60,'1d':1440}[data.interval]||1;
+  if(ivMin<1440&&cs.length>3){
+    const minsW=s=>{if(!s)return null;const p=s.split(':');return(+p[0])*60+(+p[1]);};
+    const nearW=(target,def)=>{if(target==null)return def;let idx=def,best=Infinity;cs.forEach((c,i)=>{const d=Math.abs(c.min-target);if(d<best){best=d;idx=i;}});return idx;};
+    const eI=nearW(minsW(t.entryTime),0);
+    const xI=t.exit>0?nearW(minsW(t.exitTime),cs.length-1):Math.min(cs.length-1,eI+Math.ceil(40/ivMin));
+    const fromI=Math.max(0,eI-Math.ceil(30/ivMin)),toI=Math.min(cs.length-1,xI+Math.ceil(10/ivMin));
+    if(toI-fromI>=2)cs=cs.slice(fromI,toI+1);
+  }
+  info.textContent='נרות '+data.interval+' · כניסה '+(t.entry||'-')+(t.entryTime?' ב־'+t.entryTime.slice(0,5):'')+' · יציאה '+(t.exit||'-')+(t.exitTime?' ב־'+t.exitTime.slice(0,5):'')+' · P&L '+fmt(calcPnL(t))+(ivMin<1440?' · חלון: 30 דק׳ לפני כניסה עד 10 דק׳ אחרי יציאה':'');
+  requestAnimationFrame(()=>drawTradeChart(t,cs));
 };
 
 window.exportCSV=()=>{const h=['date','symbol','direction','status','qty','entry','exit','sl','tp','fee','strategy','rating','pnl'];const rows=trades[currentAccount].map(t=>h.map(k=>{if(k==='pnl')return(calcPnL(t)||'').toString();return(t[k]||'').toString().replace(/,/g,';');}).join(','));const csv=[h.join(','),...rows].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'}));a.download=`trade_report_${currentAccount}_${new Date().toISOString().slice(0,10)}.csv`;a.click();};
