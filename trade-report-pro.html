@@ -416,6 +416,12 @@
   </div>
 </div>
 <div class="modal-backdrop" id="detailModal"><div class="modal" id="detailContent"></div></div>
+<div class="modal-backdrop" id="chartModal"><div class="modal" style="width:860px">
+  <div class="modal-title"><span id="chartTitle" style="color:var(--accent)">📈 גרף עסקה</span><button class="close-btn" onclick="closeChartModal()">✕</button></div>
+  <div id="chartInfo" style="font-family:var(--mono);font-size:11px;color:var(--text2);margin-bottom:10px">טוען גרף...</div>
+  <div style="direction:ltr"><canvas id="tradeCanvas" style="width:100%;height:420px;display:block"></canvas></div>
+  <div style="font-family:var(--mono);font-size:10px;color:var(--text3);margin-top:8px">▲ ירוק = כניסה · ▼ אדום = יציאה · נתוני נרות: Yahoo Finance</div>
+</div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script>
@@ -498,6 +504,8 @@ function updateSyncStatus(){const p=ibProfiles[currentAccount];const el=document
 window.saveIBSettings=async(p)=>{ibProfiles[p].token=document.getElementById('ibToken'+cap(p)).value.trim();ibProfiles[p].queryId=document.getElementById('ibQueryId'+cap(p)).value.trim();await saveSettings();showSR(p,'success',`✅ הגדרות ${p.toUpperCase()} נשמרו`);updateSyncStatus();};
 window.syncIBProfile=async(p)=>{await doSync(p);};
 window.syncIB=async()=>{await doSync(currentAccount);};
+function ibTime(raw){if(!raw)return'';let m=raw.match(/(\d{2}):(\d{2}):(\d{2})/);if(m)return m[0];if(/^\d{6}$/.test(raw))return raw.slice(0,2)+':'+raw.slice(2,4)+':'+raw.slice(4,6);if(raw.length>8){m=raw.match(/(\d{2})(\d{2})(\d{2})$/);if(m)return m[1]+':'+m[2]+':'+m[3];}return'';}
+function tagTime(tag){return ibTime(tag.getAttribute('dateTime')||'')||ibTime(tag.getAttribute('tradeTime')||'');}
 
 async function doSync(p){
   const token=ibProfiles[p].token,queryId=ibProfiles[p].queryId;
@@ -523,16 +531,17 @@ async function doSync(p){
       price:parseFloat(tag.getAttribute('tradePrice')||0),
       fee:Math.abs(parseFloat(tag.getAttribute('ibCommission')||tag.getAttribute('commission')||0)),
       pnl:parseFloat(tag.getAttribute('fifoPnlRealized')||0),
+      time:tagTime(tag),
     }));
 
     const groups={};
     for(const e of execs){
       const key=e.symbol+'_'+e.date;
-      if(!groups[key])groups[key]={symbol:e.symbol,date:e.date,buys:[],sells:[],totalFee:0,realizedPnl:0};
+      if(!groups[key])groups[key]={symbol:e.symbol,date:e.date,buys:[],sells:[],totalFee:0,realizedPnl:0,firstBuyTime:'',lastSellTime:''};
       groups[key].totalFee+=e.fee;
       groups[key].realizedPnl+=e.pnl;
-      if(!e.isSell)groups[key].buys.push({qty:e.qty,price:e.price});
-      else groups[key].sells.push({qty:e.qty,price:e.price});
+      if(!e.isSell){groups[key].buys.push({qty:e.qty,price:e.price});if(e.time&&(!groups[key].firstBuyTime||e.time<groups[key].firstBuyTime))groups[key].firstBuyTime=e.time;}
+      else{groups[key].sells.push({qty:e.qty,price:e.price});if(e.time&&(!groups[key].lastSellTime||e.time>groups[key].lastSellTime))groups[key].lastSellTime=e.time;}
     }
 
     // Delete old IB trades and re-import
@@ -549,7 +558,7 @@ async function doSync(p){
       const isClosed=tSQ>0&&tSQ>=tBQ*0.85;
       let fp=g.realizedPnl;
       if(Math.abs(fp)<0.001&&isClosed&&avgE>0&&avgX>0)fp=(avgX-avgE)*Math.min(tBQ,tSQ)-g.totalFee;
-      const t={date:g.date,symbol:g.symbol,direction:'Long',status:isClosed?'סגורה':'פתוחה',qty:parseFloat((tBQ||tSQ).toFixed(0)),entry:parseFloat(avgE.toFixed(4)),exit:isClosed?parseFloat(avgX.toFixed(4)):0,fee:parseFloat(g.totalFee.toFixed(2)),ibPnl:parseFloat(fp.toFixed(2)),ibGroupKey:key,source:'ib',account:p};
+      const t={date:g.date,symbol:g.symbol,direction:'Long',status:isClosed?'סגורה':'פתוחה',qty:parseFloat((tBQ||tSQ).toFixed(0)),entry:parseFloat(avgE.toFixed(4)),exit:isClosed?parseFloat(avgX.toFixed(4)):0,fee:parseFloat(g.totalFee.toFixed(2)),ibPnl:parseFloat(fp.toFixed(2)),ibGroupKey:key,source:'ib',account:p,entryTime:g.firstBuyTime||'',exitTime:g.lastSellTime||''};
       const nid=await saveTradeFS(p,{id:null,...t});
       trades[p].push({id:nid,...t});cnt++;
     }
@@ -597,7 +606,82 @@ window.editTrade=(id)=>{const t=trades[currentAccount].find(x=>x.id===id);if(!t)
 window.closeModal=()=>{document.getElementById('tradeModal').classList.remove('open');document.getElementById('detailModal').classList.remove('open');};
 window.saveTrade=async()=>{const symbol=document.getElementById('f-symbol').value.toUpperCase().trim();if(!symbol){alert('נא להזין סמל');return;}const t={date:document.getElementById('f-date').value,symbol,direction:document.getElementById('f-direction').value,status:document.getElementById('f-status').value,qty:parseFloat(document.getElementById('f-qty').value)||0,entry:parseFloat(document.getElementById('f-entry').value)||0,exit:parseFloat(document.getElementById('f-exit').value)||0,sl:parseFloat(document.getElementById('f-sl').value)||0,tp:parseFloat(document.getElementById('f-tp').value)||0,fee:parseFloat(document.getElementById('f-fee').value)||0,strategy:document.getElementById('f-strategy').value,rating:parseInt(document.getElementById('f-rating').value)||0,notes:document.getElementById('f-notes').value,source:'manual',account:currentAccount};if(editingId){await saveTradeFS(currentAccount,{id:editingId,...t});const idx=trades[currentAccount].findIndex(x=>x.id===editingId);if(idx!==-1)trades[currentAccount][idx]={id:editingId,...t};}else{const nid=await saveTradeFS(currentAccount,{id:null,...t});trades[currentAccount].push({id:nid,...t});}window.closeModal();refresh();};
 window.deleteTrade=async(id)=>{if(!confirm('למחוק?'))return;await deleteTradeFS(currentAccount,id);trades[currentAccount]=trades[currentAccount].filter(t=>t.id!==id);refresh();};
-window.showDetail=(id)=>{const t=trades[currentAccount].find(x=>x.id===id);if(!t)return;const pnl=calcPnL(t),r=calcR(t);document.getElementById('detailContent').innerHTML=`<div class="modal-title"><span style="color:var(--accent)">${t.symbol} <span style="font-size:11px;color:var(--text3)">[${currentAccount.toUpperCase()}]</span></span><button class="close-btn" onclick="closeModal()">✕</button></div><div class="detail-grid"><div class="detail-item"><div class="detail-label">תאריך</div><div class="detail-val">${t.date||'-'}</div></div><div class="detail-item"><div class="detail-label">כיוון</div><div class="detail-val">${t.direction}</div></div><div class="detail-item"><div class="detail-label">כמות</div><div class="detail-val">${t.qty||'-'}</div></div><div class="detail-item"><div class="detail-label">כניסה</div><div class="detail-val">${t.entry||'-'}</div></div><div class="detail-item"><div class="detail-label">יציאה</div><div class="detail-val">${t.exit||'-'}</div></div><div class="detail-item"><div class="detail-label">P&L</div><div class="detail-val ${pnl>0?'pnl-pos':pnl<0?'pnl-neg':''}" style="font-size:19px">${fmt(pnl)}</div></div><div class="detail-item"><div class="detail-label">R:R</div><div class="detail-val">${r!==null?r+'R':'-'}</div></div><div class="detail-item"><div class="detail-label">עמלה</div><div class="detail-val">${fmt(t.fee)}</div></div><div class="detail-item"><div class="detail-label">סטרטגיה</div><div class="detail-val">${t.strategy||'-'}</div></div><div class="detail-item"><div class="detail-label">מקור</div><div class="detail-val">${t.source==='ib'?'🔗 IB':'✍️ ידני'}</div></div></div>${t.notes?`<div class="detail-label">הערות</div><div class="notes-box">${t.notes}</div>`:''}<div style="margin-top:16px;display:flex;gap:9px;justify-content:flex-end"><button class="btn btn-outline" onclick="closeModal();editTrade('${t.id}')">✏️ ערוך</button><button class="btn btn-danger" onclick="closeModal();deleteTrade('${t.id}')">🗑 מחק</button></div>`;document.getElementById('detailModal').classList.add('open');};
+window.showDetail=(id)=>{const t=trades[currentAccount].find(x=>x.id===id);if(!t)return;const pnl=calcPnL(t),r=calcR(t);document.getElementById('detailContent').innerHTML=`<div class="modal-title"><span style="color:var(--accent)">${t.symbol} <span style="font-size:11px;color:var(--text3)">[${currentAccount.toUpperCase()}]</span></span><button class="close-btn" onclick="closeModal()">✕</button></div><div class="detail-grid"><div class="detail-item"><div class="detail-label">תאריך</div><div class="detail-val">${t.date||'-'}</div></div><div class="detail-item"><div class="detail-label">כיוון</div><div class="detail-val">${t.direction}</div></div><div class="detail-item"><div class="detail-label">כמות</div><div class="detail-val">${t.qty||'-'}</div></div><div class="detail-item"><div class="detail-label">כניסה</div><div class="detail-val">${t.entry||'-'}</div></div><div class="detail-item"><div class="detail-label">יציאה</div><div class="detail-val">${t.exit||'-'}</div></div>${t.entryTime?`<div class="detail-item"><div class="detail-label">שעת כניסה</div><div class="detail-val">${t.entryTime.slice(0,5)}</div></div>`:''}${t.exitTime?`<div class="detail-item"><div class="detail-label">שעת יציאה</div><div class="detail-val">${t.exitTime.slice(0,5)}</div></div>`:''}<div class="detail-item"><div class="detail-label">P&L</div><div class="detail-val ${pnl>0?'pnl-pos':pnl<0?'pnl-neg':''}" style="font-size:19px">${fmt(pnl)}</div></div><div class="detail-item"><div class="detail-label">R:R</div><div class="detail-val">${r!==null?r+'R':'-'}</div></div><div class="detail-item"><div class="detail-label">עמלה</div><div class="detail-val">${fmt(t.fee)}</div></div><div class="detail-item"><div class="detail-label">סטרטגיה</div><div class="detail-val">${t.strategy||'-'}</div></div><div class="detail-item"><div class="detail-label">מקור</div><div class="detail-val">${t.source==='ib'?'🔗 IB':'✍️ ידני'}</div></div></div>${t.notes?`<div class="detail-label">הערות</div><div class="notes-box">${t.notes}</div>`:''}<div style="margin-top:16px;display:flex;gap:9px;justify-content:flex-end"><button class="btn btn-blue" onclick="showTradeChart('${t.id}')">📈 גרף</button><button class="btn btn-outline" onclick="closeModal();editTrade('${t.id}')">✏️ ערוך</button><button class="btn btn-danger" onclick="closeModal();deleteTrade('${t.id}')">🗑 מחק</button></div>`;document.getElementById('detailModal').classList.add('open');};
+window.closeChartModal=()=>{document.getElementById('chartModal').classList.remove('open');};
+async function fetchCandles(t){
+  const parts=t.date.split('-').map(Number),Y=parts[0],M=parts[1],D=parts[2];
+  const p1=Math.floor(Date.UTC(Y,M-1,D-1)/1000),p2=Math.floor(Date.UTC(Y,M-1,D+2)/1000);
+  const ageDays=(Date.now()-Date.UTC(Y,M-1,D))/86400000;
+  const ivs=ageDays<=6?['1m','5m','15m','60m','1d']:ageDays<=59?['5m','15m','60m','1d']:['60m','1d'];
+  for(const iv of ivs){
+    try{
+      const url='https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(t.symbol)+'?period1='+p1+'&period2='+p2+'&interval='+iv+'&includePrePost=true';
+      const r=await fetch(PROXY+encodeURIComponent(url));
+      const j=await r.json();
+      const res=j&&j.chart&&j.chart.result&&j.chart.result[0];
+      if(!res||!res.timestamp)continue;
+      const q=res.indicators.quote[0],off=(res.meta&&res.meta.gmtoffset)||0,cs=[];
+      for(let i=0;i<res.timestamp.length;i++){
+        if(q.open[i]==null||q.close[i]==null)continue;
+        const d=new Date((res.timestamp[i]+off)*1000);
+        const ds=d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');
+        if(ds!==t.date)continue;
+        cs.push({ts:res.timestamp[i],o:q.open[i],h:q.high[i],l:q.low[i],c:q.close[i],min:d.getUTCHours()*60+d.getUTCMinutes()});
+      }
+      if(cs.length>=2||(iv==='1d'&&cs.length===1))return{candles:cs,interval:iv};
+    }catch(e){}
+  }
+  return null;
+}
+function drawTradeChart(t,cs){
+  const cv=document.getElementById('tradeCanvas');if(!cv)return;
+  const dpr=window.devicePixelRatio||1,W=cv.clientWidth||800,H=420;
+  cv.width=W*dpr;cv.height=H*dpr;
+  const ctx=cv.getContext('2d');ctx.scale(dpr,dpr);ctx.clearRect(0,0,W,H);
+  const padR=58,padB=20,padT=10,padL=6,plotW=W-padR-padL,plotH=H-padT-padB;
+  let mn=Infinity,mx=-Infinity;
+  cs.forEach(c=>{mn=Math.min(mn,c.l);mx=Math.max(mx,c.h);});
+  if(t.entry>0){mn=Math.min(mn,t.entry);mx=Math.max(mx,t.entry);}
+  if(t.exit>0){mn=Math.min(mn,t.exit);mx=Math.max(mx,t.exit);}
+  if(!(mx>mn)){mx=mn+1;}
+  const pd=(mx-mn)*0.07;mn-=pd;mx+=pd;
+  const Y=v=>padT+(mx-v)/(mx-mn)*plotH;
+  const n=cs.length,step=plotW/Math.max(n,1),bw=Math.max(1,Math.min(14,step*0.65));
+  const X=i=>padL+step*i+step/2;
+  ctx.font='10px "IBM Plex Mono",monospace';
+  for(let g=0;g<=4;g++){const v=mn+(mx-mn)*g/4,y=Y(v);ctx.strokeStyle='rgba(120,130,150,0.15)';ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(padL+plotW,y);ctx.stroke();ctx.fillStyle='#8892a4';ctx.fillText(v.toFixed(2),padL+plotW+6,y+3);}
+  cs.forEach((c,i)=>{const col=c.c>=c.o?'#00d4aa':'#ff4d6a';ctx.strokeStyle=col;ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(X(i),Y(c.h));ctx.lineTo(X(i),Y(c.l));ctx.stroke();const y1=Y(Math.max(c.o,c.c)),y2=Y(Math.min(c.o,c.c));ctx.fillRect(X(i)-bw/2,y1,bw,Math.max(1,y2-y1));});
+  ctx.fillStyle='#8892a4';const every=Math.max(1,Math.ceil(n/6));
+  cs.forEach((c,i)=>{if(i%every)return;const lbl=String(Math.floor(c.min/60)).padStart(2,'0')+':'+String(c.min%60).padStart(2,'0');ctx.fillText(lbl,X(i)-12,H-6);});
+  const mins=s=>{if(!s)return null;const p=s.split(':');return(+p[0])*60+(+p[1]);};
+  function marker(targetMin,price,color,up,label){
+    if(!price||price<=0)return;
+    let idx=up?0:n-1,best=Infinity;
+    if(targetMin!=null)cs.forEach((c,i)=>{const d=Math.abs(c.min-targetMin);if(d<best){best=d;idx=i;}});
+    const x=X(idx),y=Y(price);
+    ctx.strokeStyle=color;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(padL+plotW,y);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=color;ctx.beginPath();
+    if(up){ctx.moveTo(x,y+14);ctx.lineTo(x-7,y+27);ctx.lineTo(x+7,y+27);}
+    else{ctx.moveTo(x,y-14);ctx.lineTo(x-7,y-27);ctx.lineTo(x+7,y-27);}
+    ctx.closePath();ctx.fill();
+    ctx.font='bold 11px "IBM Plex Mono",monospace';ctx.fillText(label,Math.min(Math.max(x-16,padL),padL+plotW-70),up?y+42:y-34);
+    ctx.font='10px "IBM Plex Mono",monospace';
+  }
+  marker(mins(t.entryTime),t.entry,'#00d4aa',true,'כניסה '+t.entry);
+  if(t.exit>0)marker(mins(t.exitTime),t.exit,'#ff4d6a',false,'יציאה '+t.exit);
+}
+window.showTradeChart=async(id)=>{
+  const t=trades[currentAccount].find(x=>x.id===id);if(!t)return;
+  window.closeModal();
+  document.getElementById('chartModal').classList.add('open');
+  document.getElementById('chartTitle').textContent='📈 '+t.symbol+' · '+t.date;
+  const info=document.getElementById('chartInfo');
+  info.textContent='טוען נתוני גרף...';
+  const data=await fetchCandles(t);
+  if(!data){info.textContent='לא נמצאו נתוני גרף לסמל או לתאריך הזה במקור הנתונים החינמי (Yahoo).';const cv=document.getElementById('tradeCanvas');if(cv){const ctx=cv.getContext('2d');ctx.clearRect(0,0,cv.width,cv.height);}return;}
+  info.textContent='נרות '+data.interval+' · כניסה '+(t.entry||'-')+(t.entryTime?' ב־'+t.entryTime.slice(0,5):'')+' · יציאה '+(t.exit||'-')+(t.exitTime?' ב־'+t.exitTime.slice(0,5):'')+' · P&L '+fmt(calcPnL(t));
+  requestAnimationFrame(()=>drawTradeChart(t,data.candles));
+};
 
 window.exportCSV=()=>{const h=['date','symbol','direction','status','qty','entry','exit','sl','tp','fee','strategy','rating','pnl'];const rows=trades[currentAccount].map(t=>h.map(k=>{if(k==='pnl')return(calcPnL(t)||'').toString();return(t[k]||'').toString().replace(/,/g,';');}).join(','));const csv=[h.join(','),...rows].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'}));a.download=`trade_report_${currentAccount}_${new Date().toISOString().slice(0,10)}.csv`;a.click();};
 window.importCSV=(input)=>{const file=input.files[0];if(!file)return;const reader=new FileReader();reader.onload=async e=>{const lines=e.target.result.split('\n').filter(Boolean),headers=lines[0].split(','),imported=lines.slice(1).map(line=>{const cols=line.split(','),obj={source:'manual',account:currentAccount};headers.forEach((h,i)=>{if(h!=='pnl')obj[h.trim()]=(cols[i]||'').trim();});return obj;});if(confirm(`ייבא ${imported.length} עסקאות?`)){for(const t of imported){const id=await saveTradeFS(currentAccount,{id:null,...t});trades[currentAccount].push({id,...t});}refresh();}};reader.readAsText(file,'UTF-8');};
