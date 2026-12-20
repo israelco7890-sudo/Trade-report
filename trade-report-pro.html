@@ -563,7 +563,11 @@ async function doSync(p){
       trades[p].push({id:nid,...t});cnt++;
     }
     trades[p].sort((a,b)=>(a.date||'')>(b.date||'')?1:-1);
-    showSR(p,'success',`✅ סונכרן — ${cnt} עסקאות`);
+    const stmt=xml2.querySelector('FlexStatement');
+    const fmtD=s=>s&&s.length===8?s.slice(6,8)+'/'+s.slice(4,6)+'/'+s.slice(0,4):(s||'');
+    const stmtRange=stmt&&(stmt.getAttribute('fromDate')||stmt.getAttribute('toDate'))?` · דוח IB: ${fmtD(stmt.getAttribute('fromDate'))}–${fmtD(stmt.getAttribute('toDate'))}`:'';
+    const lastExec=execs.reduce((m,e)=>e.date>m?e.date:m,'');
+    showSR(p,'success',`✅ סונכרן — ${cnt} עסקאות (${tags.length} ביצועים${lastExec?', אחרון '+lastExec.split('-').reverse().join('/'):''})${stmtRange}`);
     if(p===currentAccount)refresh();
   }catch(e){
     showSR(p,'error','❌ שגיאה: '+e.message);
