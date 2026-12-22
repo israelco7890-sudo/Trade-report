@@ -420,7 +420,6 @@
   <div class="modal-title"><span id="chartTitle" style="color:var(--accent)">📈 גרף עסקה</span><button class="close-btn" onclick="closeChartModal()">✕</button></div>
   <div id="chartInfo" style="font-family:var(--mono);font-size:11px;color:var(--text2);margin-bottom:10px">טוען גרף...</div>
   <div style="direction:ltr"><canvas id="tradeCanvas" style="width:100%;height:420px;display:block"></canvas></div>
-  <div style="font-family:var(--mono);font-size:10px;color:var(--text3);margin-top:8px">▲ ירוק = כניסה · ▼ אדום = יציאה · נתוני נרות: Yahoo Finance</div>
 </div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -692,8 +691,8 @@ function drawTradeChart(t,cs,est){
     ctx.font='bold 11px "IBM Plex Mono",monospace';ctx.fillText(label,Math.min(Math.max(x-16,padL),padL+plotW-70),up?y+42:y-34);
     ctx.font='10px "IBM Plex Mono",monospace';
   }
-  marker(mins(t.entryTime)??(est?est.eMin:null),t.entry,'#00d4aa',true,'כניסה '+t.entry);
-  if(t.exit>0)marker(mins(t.exitTime)??(est?est.xMin:null),t.exit,'#ff4d6a',false,'יציאה '+t.exit);
+  marker(mins(t.entryTime)??(est?est.eMin:null),t.entry,'#00d4aa',true,''+t.entry);
+  if(t.exit>0)marker(mins(t.exitTime)??(est?est.xMin:null),t.exit,'#ff4d6a',false,''+t.exit);
 }
 window.showTradeChart=async(id)=>{
   const t=trades[currentAccount].find(x=>x.id===id);if(!t)return;
@@ -724,7 +723,7 @@ window.showTradeChart=async(id)=>{
     const fromI=Math.max(0,eI-Math.ceil(30/ivMin)),toI=Math.min(cs.length-1,xI+Math.ceil(10/ivMin));
     if(toI-fromI>=2)cs=cs.slice(fromI,toI+1);
   }
-  info.textContent='נרות '+data.interval+' · כניסה '+(t.entry||'-')+(t.entryTime?' ב־'+t.entryTime.slice(0,5):'')+' · יציאה '+(t.exit||'-')+(t.exitTime?' ב־'+t.exitTime.slice(0,5):'')+' · P&L '+fmt(calcPnL(t))+(ivMin<1440?(estUsed?' · חלון משוער לפי מחיר (אין שעות שמורות בעסקה): 30 דק׳ לפני כניסה עד 10 דק׳ אחרי יציאה':' · חלון: 30 דק׳ לפני כניסה עד 10 דק׳ אחרי יציאה'):'');
+  info.textContent='';
   requestAnimationFrame(()=>drawTradeChart(t,cs,est));
 };
 
