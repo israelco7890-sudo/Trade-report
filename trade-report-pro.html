@@ -650,7 +650,7 @@ async function fetchCandles(t){
         const d=new Date((res.timestamp[i]+off)*1000);
         const ds=d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');
         if(ds!==t.date)continue;
-        cs.push({ts:res.timestamp[i],o:q.open[i],h:q.high[i],l:q.low[i],c:q.close[i],min:d.getUTCHours()*60+d.getUTCMinutes()});
+        cs.push({ts:res.timestamp[i],o:q.open[i],h:q.high[i],l:q.low[i],c:q.close[i],v:(q.volume&&q.volume[i])||0,min:d.getUTCHours()*60+d.getUTCMinutes()});
       }
       if(cs.length>=2||(iv==='1d'&&cs.length===1))return{candles:cs,interval:iv};
     }catch(e){}
@@ -667,6 +667,7 @@ function drawTradeChart(t,cs,est){
   cs.forEach(c=>{mn=Math.min(mn,c.l);mx=Math.max(mx,c.h);});
   if(t.entry>0){mn=Math.min(mn,t.entry);mx=Math.max(mx,t.entry);}
   if(t.exit>0){mn=Math.min(mn,t.exit);mx=Math.max(mx,t.exit);}
+  cs.forEach(c=>{if(c.vwap){mn=Math.min(mn,c.vwap);mx=Math.max(mx,c.vwap);}});
   if(!(mx>mn)){mx=mn+1;}
   const pd=(mx-mn)*0.07;mn-=pd;mx+=pd;
   const Y=v=>padT+(mx-v)/(mx-mn)*plotH;
@@ -675,6 +676,7 @@ function drawTradeChart(t,cs,est){
   ctx.font='10px "IBM Plex Mono",monospace';
   for(let g=0;g<=4;g++){const v=mn+(mx-mn)*g/4,y=Y(v);ctx.strokeStyle='rgba(120,130,150,0.15)';ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(padL+plotW,y);ctx.stroke();ctx.fillStyle='#8892a4';ctx.fillText(v.toFixed(2),padL+plotW+6,y+3);}
   cs.forEach((c,i)=>{const col=c.c>=c.o?'#00d4aa':'#ff4d6a';ctx.strokeStyle=col;ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(X(i),Y(c.h));ctx.lineTo(X(i),Y(c.l));ctx.stroke();const y1=Y(Math.max(c.o,c.c)),y2=Y(Math.min(c.o,c.c));ctx.fillRect(X(i)-bw/2,y1,bw,Math.max(1,y2-y1));});
+  {const pts=cs.map((c,i)=>c.vwap?{x:X(i),y:Y(c.vwap)}:null).filter(Boolean);if(pts.length>=2){ctx.strokeStyle='#f0a832';ctx.lineWidth=1.5;ctx.beginPath();pts.forEach((p,i)=>{if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y);});ctx.stroke();ctx.lineWidth=1;}}
   ctx.fillStyle='#8892a4';const every=Math.max(1,Math.ceil(n/6));
   cs.forEach((c,i)=>{if(i%every)return;const lbl=String(Math.floor(c.min/60)).padStart(2,'0')+':'+String(c.min%60).padStart(2,'0');ctx.fillText(lbl,X(i)-12,H-6);});
   const mins=s=>{if(!s)return null;const p=s.split(':');return(+p[0])*60+(+p[1]);};
@@ -705,6 +707,8 @@ window.showTradeChart=async(id)=>{
   if(!data){info.textContent='לא נמצאו נתוני גרף לסמל או לתאריך הזה במקור הנתונים החינמי (Yahoo).';const cv=document.getElementById('tradeCanvas');if(cv){const ctx=cv.getContext('2d');ctx.clearRect(0,0,cv.width,cv.height);}return;}
   let cs=data.candles;
   const ivMin={'1m':1,'5m':5,'15m':15,'60m':60,'1d':1440}[data.interval]||1;
+  // Daily VWAP, accumulated from the first candle of the day (incl. pre-market)
+  {let cumPV=0,cumV=0;cs.forEach(c=>{const tp=(c.h+c.l+c.c)/3,vol=c.v||0;cumPV+=tp*vol;cumV+=vol;c.vwap=cumV>0?cumPV/cumV:null;});}
   let est=null,estUsed=false;
   if(ivMin<1440&&cs.length>3){
     const minsW=s=>{if(!s)return null;const p=s.split(':');return(+p[0])*60+(+p[1]);};
@@ -720,7 +724,7 @@ window.showTradeChart=async(id)=>{
     else if(t.exit>0){const ti=touchW(t.exit,eI);xI=ti>=0?ti:Math.min(cs.length-1,eI+Math.ceil(40/ivMin));if(ti>=0)estUsed=true;}
     else{xI=Math.min(cs.length-1,eI+Math.ceil(40/ivMin));}
     if(estUsed)est={eMin:cs[eI].min,xMin:cs[xI].min};
-    const fromI=Math.max(0,eI-Math.ceil(30/ivMin)),toI=Math.min(cs.length-1,xI+Math.ceil(10/ivMin));
+    const fromI=Math.max(0,eI-Math.ceil(40/ivMin)),toI=Math.min(cs.length-1,xI+Math.ceil(5/ivMin));
     if(toI-fromI>=2)cs=cs.slice(fromI,toI+1);
   }
   info.textContent='';
